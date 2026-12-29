@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campus Explorer</title><style>
+:root{font:16px system-ui;color:#10283d;background:#f3f6f9}body{max-width:900px;margin:2rem auto;padding:0 1rem}
+h1{font-size:2rem}main{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.card{border-radius:12px;background:white;padding:1.2rem;box-shadow:0 6px 20px #152b3a12}
+input,button{font:inherit;padding:.7rem;border-radius:7px;margin-top:.5rem}input{border:1px solid #8aa2b1;width:90%}button{border:0;background:#2563eb;color:white;cursor:pointer}li{margin:.5rem 0}p#status{min-height:1.5rem}@media(max-width:700px){main{grid-template-columns:1fr}}
+</style></head><body><header><h1>Colleges & Campuses</h1><p>Classroom CRUD baseline • fictional data • no AI integration yet</p></header>
+<main><section class="card"><h2>Colleges</h2><ul id="collegeList"></ul><h3>Add a college</h3><form id="collegeForm">
+<label>College name <input name="name" required placeholder="e.g., Central College" /></label>
+<label>City <input name="city" required placeholder="e.g., Sample City" /></label>
+<button>Add college</button></form></section>
+<section class="card"><h2>Campuses</h2><ul id="campusList"></ul><p>Day 1–2 workshop: add edit/delete, skills, and marketplace features.</p></section></main>
+<p id="status" role="status"></p>
+<script>
+async function getJson(path,options){const res=await fetch(path,options);const data=await res.json();if(!res.ok)throw new Error(data.error||'Request failed');return data;}
+function renderList(id,values,format){const ul=document.getElementById(id);ul.replaceChildren();for(const x of values){const li=document.createElement('li');li.textContent=format(x);}}
+async function refresh(){const [colleges,campuses]=await Promise.all([getJson('/api/colleges'),getJson('/api/campuses')]);renderList('collegeList',colleges,c=>`${c.name} — ${c.city}`);renderList('campusList',campuses,c=>`${c.name} (College #${c.collegeId})`);}
+document.getElementById('collegeForm').addEventListener('submit',async e=>{e.preventDefault();const form=e.currentTarget;const fields=new FormData(form);try{await getJson('/api/colleges',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(fields))});form.reset();await refresh();document.getElementById('status').textContent='College created';}catch(err){document.getElementById('status').textContent=err.message;}});
+refresh().catch(err=>document.getElementById('status').textContent=err.message);
+</script></body></html>
