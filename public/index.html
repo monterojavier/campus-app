@@ -9,7 +9,7 @@ input,button{font:inherit;padding:.7rem;border-radius:7px;margin-top:.5rem}input
 <label>College name <input name="name" required placeholder="e.g., Central College" /></label>
 <label>City <input name="city" required placeholder="e.g., Sample City" /></label>
 <button>Add college</button></form></section>
-<section class="card"><h2>Campuses</h2><ul id="campusList"></ul><p>Day 1–2 workshop: add edit/delete, skills, and marketplace features.</p></section></main>
+<section class="card"><h2>Campuses</h2><ul id="campusList"></ul><p>Starter campus records.</p></section></main>
 <p id="status" role="status"></p>
 <script>
 async function getJson(path,options){const res=await fetch(path,options);const data=await res.json();if(!res.ok)throw new Error(data.error||'Request failed');return data;}

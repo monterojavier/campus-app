@@ -34,7 +34,7 @@ async function bodyJson(req) {
 
 const nonempty = (value) => typeof value === 'string' && value.trim().length > 0;
 
-export function createApp({advisor=null}={}) {
+export function createApp() {
   const db = seed();
   return createServer(async (req, res) => {
     try {
@@ -67,22 +67,6 @@ export function createApp({advisor=null}={}) {
         db.campuses.push(campus);
         return send(res, 201, campus);
       }
-      // Later lesson: a bounded AI feature. The student starter does not enable it.
-      if (req.method === 'POST' && path === '/api/ai/advisor') {
-        if (!advisor) return send(res, 501, {error:'AI advisor not configured in student starter'});
-        const data = await bodyJson(req);
-        if (!nonempty(data.question) || data.question.length > 500) {
-          return send(res, 400, {error:'question must be 1–500 characters'});
-        }
-        try {
-          const output = await advisor(data.question.trim());
-          return send(res, 200, output);
-        } catch {
-          return send(res, 502, {error:'advisor provider failed or returned invalid output'});
-        }
-      }
-      // WORKSHOP: implement GET /:id, PUT /:id, DELETE /:id for colleges.
-      // Later: add skills and marketplace features with robust tests.
       return send(res, 404, {error:'route not found'});
     } catch (err) {
       send(res, 400, {error:err.message || 'bad request'});
